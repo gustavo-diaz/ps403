@@ -6,8 +6,8 @@
 <script src="week9_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="week9_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="week9_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="week9_files/libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.9.37">
+<link href="week9_files/libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.9.38">
 
   <title>Causal Inference</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -908,8 +908,31 @@ E[\color{purple}{Y_i(1)} | D_i = 1] - E[Y_i(0) | D_i = 0]
 </div></aside></section>
 <section id="example" class="slide level2">
 <h2>Example</h2>
+<div class="panel-tabset">
+<ul id="tabset-1" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-1-1">Code</a></li><li><a href="#tabset-1-2">Output</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href=""></a>experiment</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2" data-code-line-numbers="|4-5|6|7|8|9-10|12-15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href=""></a><span class="fu">library</span>(DeclareDesign)</span>
+<span id="cb2-2"><a href=""></a></span>
+<span id="cb2-3"><a href=""></a>declaration <span class="ot">=</span> </span>
+<span id="cb2-4"><a href=""></a>  <span class="fu">declare_model</span>(<span class="at">N =</span> <span class="dv">100</span>, <span class="at">U =</span> <span class="fu">rnorm</span>(N),</span>
+<span id="cb2-5"><a href=""></a>                <span class="fu">potential_outcomes</span>(Y <span class="sc">~</span> <span class="fl">0.25</span> <span class="sc">*</span> Z <span class="sc">+</span> U)) <span class="sc">+</span></span>
+<span id="cb2-6"><a href=""></a>  <span class="fu">declare_inquiry</span>(<span class="at">ATE =</span> <span class="fu">mean</span>(Y_Z_1 <span class="sc">-</span> Y_Z_0)) <span class="sc">+</span></span>
+<span id="cb2-7"><a href=""></a>  <span class="fu">declare_assignment</span>(<span class="at">Z =</span> <span class="fu">complete_ra</span>(N, <span class="at">prob =</span> <span class="fl">0.5</span>)) <span class="sc">+</span></span>
+<span id="cb2-8"><a href=""></a>  <span class="fu">declare_measurement</span>(<span class="at">Y =</span> <span class="fu">reveal_outcomes</span>(Y <span class="sc">~</span> Z)) <span class="sc">+</span></span>
+<span id="cb2-9"><a href=""></a>  <span class="fu">declare_estimator</span>(Y <span class="sc">~</span> Z, <span class="at">model =</span> difference_in_means, </span>
+<span id="cb2-10"><a href=""></a>                    <span class="at">inquiry =</span> <span class="st">"ATE"</span>)</span>
+<span id="cb2-11"><a href=""></a></span>
+<span id="cb2-12"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">20241108</span>)</span>
+<span id="cb2-13"><a href=""></a>experiment <span class="ot">=</span> <span class="fu">draw_data</span>(declaration) <span class="sc">%&gt;%</span> </span>
+<span id="cb2-14"><a href=""></a>  <span class="fu">rename</span>(<span class="at">D =</span> Z) <span class="sc">%&gt;%</span> </span>
+<span id="cb2-15"><a href=""></a>  <span class="fu">select</span>(ID, Y, D) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</div>
+<div id="tabset-1-2">
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href=""></a>experiment</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>     ID           Y D
 1   001  0.73452088 1
@@ -1014,28 +1037,31 @@ E[\color{purple}{Y_i(1)} | D_i = 1] - E[Y_i(0) | D_i = 0]
 100 100  0.06886880 0</code></pre>
 </div>
 </div>
+</div>
+</div>
+</div>
 </section>
 <section id="create-randomization-distribution" class="slide level2">
 <h2>Create randomization distribution</h2>
 
 <div class="panel-tabset">
-<ul id="tabset-1" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-1-1">Code</a></li><li><a href="#tabset-1-2">Output</a></li></ul>
+<ul id="tabset-2" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-2-1">Code</a></li><li><a href="#tabset-2-2">Output</a></li></ul>
 <div class="tab-content">
-<div id="tabset-1-1">
+<div id="tabset-2-1">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4" data-code-line-numbers="|3|4|5|6|7|8|9|10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">20241108</span>)</span>
-<span id="cb4-2"><a href=""></a></span>
-<span id="cb4-3"><a href=""></a>null_df <span class="ot">=</span> experiment <span class="sc">%&gt;%</span> </span>
-<span id="cb4-4"><a href=""></a>  <span class="fu">specify</span>(Y <span class="sc">~</span> D) <span class="sc">%&gt;%</span> </span>
-<span id="cb4-5"><a href=""></a>  <span class="fu">hypothesize</span>(<span class="at">null =</span> <span class="st">"independence"</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb4-6"><a href=""></a>  <span class="fu">generate</span>(<span class="at">reps =</span> <span class="dv">1000</span>, <span class="at">type =</span> <span class="st">"permute"</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb4-7"><a href=""></a>  <span class="fu">split</span>(.<span class="sc">$</span>replicate) <span class="sc">%&gt;%</span> </span>
-<span id="cb4-8"><a href=""></a>  <span class="fu">map</span>(<span class="sc">~</span><span class="fu">difference_in_means</span>(Y <span class="sc">~</span> D, <span class="at">data =</span> .)) <span class="sc">%&gt;%</span> </span>
-<span id="cb4-9"><a href=""></a>  <span class="fu">map</span>(tidy) <span class="sc">%&gt;%</span> </span>
-<span id="cb4-10"><a href=""></a>  <span class="fu">bind_rows</span>(<span class="at">.id =</span> <span class="st">"replicate"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5" data-code-line-numbers="|3|4|5|6|7|8|9|10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href=""></a><span class="fu">set.seed</span>(<span class="dv">20241108</span>)</span>
+<span id="cb5-2"><a href=""></a></span>
+<span id="cb5-3"><a href=""></a>null_df <span class="ot">=</span> experiment <span class="sc">%&gt;%</span> </span>
+<span id="cb5-4"><a href=""></a>  <span class="fu">specify</span>(Y <span class="sc">~</span> D) <span class="sc">%&gt;%</span> </span>
+<span id="cb5-5"><a href=""></a>  <span class="fu">hypothesize</span>(<span class="at">null =</span> <span class="st">"independence"</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb5-6"><a href=""></a>  <span class="fu">generate</span>(<span class="at">reps =</span> <span class="dv">1000</span>, <span class="at">type =</span> <span class="st">"permute"</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb5-7"><a href=""></a>  <span class="fu">split</span>(.<span class="sc">$</span>replicate) <span class="sc">%&gt;%</span> </span>
+<span id="cb5-8"><a href=""></a>  <span class="fu">map</span>(<span class="sc">~</span><span class="fu">difference_in_means</span>(Y <span class="sc">~</span> D, <span class="at">data =</span> .)) <span class="sc">%&gt;%</span> </span>
+<span id="cb5-9"><a href=""></a>  <span class="fu">map</span>(tidy) <span class="sc">%&gt;%</span> </span>
+<span id="cb5-10"><a href=""></a>  <span class="fu">bind_rows</span>(<span class="at">.id =</span> <span class="st">"replicate"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
-<div id="tabset-1-2">
+<div id="tabset-2-2">
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>     replicate term      estimate std.error     statistic     p.value
@@ -3051,20 +3077,20 @@ E[\color{purple}{Y_i(1)} | D_i = 1] - E[Y_i(0) | D_i = 0]
 <section id="visualize" class="slide level2">
 <h2>Visualize</h2>
 
-<img data-src="week9_files/figure-revealjs/unnamed-chunk-15-1.png" data-fig-pos="center" width="960" class="r-stretch"></section>
+<img data-src="week9_files/figure-revealjs/unnamed-chunk-16-1.png" data-fig-pos="center" width="960" class="r-stretch"></section>
 <section id="visualize-1" class="slide level2">
 <h2>Visualize</h2>
 
-<img data-src="week9_files/figure-revealjs/unnamed-chunk-16-1.png" data-fig-pos="center" width="960" class="r-stretch"></section>
+<img data-src="week9_files/figure-revealjs/unnamed-chunk-17-1.png" data-fig-pos="center" width="960" class="r-stretch"></section>
 <section id="visualize-2" class="slide level2">
 <h2>Visualize</h2>
 
-<img data-src="week9_files/figure-revealjs/unnamed-chunk-17-1.png" data-fig-pos="center" width="960" class="r-stretch"></section>
+<img data-src="week9_files/figure-revealjs/unnamed-chunk-18-1.png" data-fig-pos="center" width="960" class="r-stretch"></section>
 <section id="visualize-3" class="slide level2">
 <h2>Visualize</h2>
 
-<img data-src="week9_files/figure-revealjs/unnamed-chunk-18-1.png" data-fig-pos="center" width="960" class="r-stretch"><div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href=""></a><span class="fu">mean</span>(<span class="fu">abs</span>(null_df<span class="sc">$</span>estimate) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<img data-src="week9_files/figure-revealjs/unnamed-chunk-19-1.png" data-fig-pos="center" width="960" class="r-stretch"><div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href=""></a><span class="fu">mean</span>(<span class="fu">abs</span>(null_df<span class="sc">$</span>estimate) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.2</code></pre>
 </div>
@@ -3073,7 +3099,7 @@ E[\color{purple}{Y_i(1)} | D_i = 1] - E[Y_i(0) | D_i = 0]
 <section id="normal-approximation-inference" class="slide level2">
 <h2>Normal-approximation inference</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href=""></a><span class="fu">mean</span>(<span class="fu">abs</span>(null_df<span class="sc">$</span>estimate) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs)) <span class="co"># randomization inference p-value</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href=""></a><span class="fu">mean</span>(<span class="fu">abs</span>(null_df<span class="sc">$</span>estimate) <span class="sc">&gt;=</span> <span class="fu">abs</span>(obs)) <span class="co"># randomization inference p-value</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.2</code></pre>
 </div>
@@ -3081,7 +3107,7 @@ E[\color{purple}{Y_i(1)} | D_i = 1] - E[Y_i(0) | D_i = 0]
 <div class="fragment">
 <p>Compare with:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href=""></a><span class="fu">difference_in_means</span>(Y <span class="sc">~</span> D, <span class="at">data =</span> experiment) <span class="sc">%&gt;%</span> <span class="fu">tidy</span>()  <span class="sc">%&gt;%</span> .<span class="sc">$</span>p.value</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href=""></a><span class="fu">difference_in_means</span>(Y <span class="sc">~</span> D, <span class="at">data =</span> experiment) <span class="sc">%&gt;%</span> <span class="fu">tidy</span>()  <span class="sc">%&gt;%</span> .<span class="sc">$</span>p.value</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 0.1908766</code></pre>
 </div>
@@ -3123,28 +3149,28 @@ E[\color{purple}{Y_i(1)} | D_i = 1] - E[Y_i(0) | D_i = 0]
 <section id="data-from-us-wave-2" class="slide level2">
 <h2>Data from US Wave 2</h2>
 <div class="panel-tabset">
-<ul id="tabset-2" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-2-1">Data</a></li><li><a href="#tabset-2-2">Output</a></li></ul>
+<ul id="tabset-3" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-3-1">Data</a></li><li><a href="#tabset-3-2">Output</a></li></ul>
 <div class="tab-content">
-<div id="tabset-2-1">
+<div id="tabset-3-1">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12" data-code-line-numbers="|5|7-9|10-14|15|"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href=""></a><span class="co"># Load data from course github</span></span>
-<span id="cb12-2"><a href=""></a><span class="fu">load</span>(<span class="fu">url</span>(<span class="st">"http://gustavodiaz.org/ps403/data/Manekin_Mitts.rdata"</span>))</span>
-<span id="cb12-3"><a href=""></a></span>
-<span id="cb12-4"><a href=""></a><span class="co"># Clean up</span></span>
-<span id="cb12-5"><a href=""></a>w2 <span class="ot">=</span> us_survey_wave2 <span class="sc">%&gt;%</span> </span>
-<span id="cb12-6"><a href=""></a>  <span class="co"># Redo factors so that they don't have too many levels</span></span>
-<span id="cb12-7"><a href=""></a>  <span class="fu">mutate</span>(</span>
-<span id="cb12-8"><a href=""></a>    <span class="at">white =</span> <span class="fu">ifelse</span>(race <span class="sc">==</span> <span class="st">"White / Caucasian"</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
-<span id="cb12-9"><a href=""></a>  ) <span class="sc">%&gt;%</span> </span>
-<span id="cb12-10"><a href=""></a>  <span class="fu">select</span>(<span class="at">Y =</span> police_action_required, <span class="co"># outcome 11 pt scale</span></span>
-<span id="cb12-11"><a href=""></a>         <span class="at">Z =</span> black, <span class="co"># treatment: race of protesters</span></span>
-<span id="cb12-12"><a href=""></a>         <span class="co"># covariates</span></span>
-<span id="cb12-13"><a href=""></a>         pol_views, white, female, partyID</span>
-<span id="cb12-14"><a href=""></a>  ) <span class="sc">%&gt;%</span> </span>
-<span id="cb12-15"><a href=""></a>  drop_na <span class="co"># drop incomplete cases, if any</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13" data-code-line-numbers="|5|7-9|10-14|15|"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href=""></a><span class="co"># Load data from course github</span></span>
+<span id="cb13-2"><a href=""></a><span class="fu">load</span>(<span class="fu">url</span>(<span class="st">"http://gustavodiaz.org/ps403/data/Manekin_Mitts.rdata"</span>))</span>
+<span id="cb13-3"><a href=""></a></span>
+<span id="cb13-4"><a href=""></a><span class="co"># Clean up</span></span>
+<span id="cb13-5"><a href=""></a>w2 <span class="ot">=</span> us_survey_wave2 <span class="sc">%&gt;%</span> </span>
+<span id="cb13-6"><a href=""></a>  <span class="co"># Redo factors so that they don't have too many levels</span></span>
+<span id="cb13-7"><a href=""></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-8"><a href=""></a>    <span class="at">white =</span> <span class="fu">ifelse</span>(race <span class="sc">==</span> <span class="st">"White / Caucasian"</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb13-9"><a href=""></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb13-10"><a href=""></a>  <span class="fu">select</span>(<span class="at">Y =</span> police_action_required, <span class="co"># outcome 11 pt scale</span></span>
+<span id="cb13-11"><a href=""></a>         <span class="at">Z =</span> black, <span class="co"># treatment: race of protesters</span></span>
+<span id="cb13-12"><a href=""></a>         <span class="co"># covariates</span></span>
+<span id="cb13-13"><a href=""></a>         pol_views, white, female, partyID</span>
+<span id="cb13-14"><a href=""></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb13-15"><a href=""></a>  drop_na <span class="co"># drop incomplete cases, if any</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
-<div id="tabset-2-2">
+<div id="tabset-3-2">
 <div class="cell">
 <div class="cell-output cell-output-stdout">
 <pre><code>       Y Z pol_views white female partyID
@@ -5941,11 +5967,11 @@ E[\color{purple}{Y_i(1)} | D_i = 1] - E[Y_i(0) | D_i = 0]
 <section id="results" class="slide level2">
 <h2>Results</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href=""></a>main1 <span class="ot">=</span> <span class="fu">difference_in_means</span>(Y <span class="sc">~</span> Z, <span class="at">data =</span> w2) <span class="sc">%&gt;%</span> <span class="fu">tidy</span>()</span>
-<span id="cb14-2"><a href=""></a></span>
-<span id="cb14-3"><a href=""></a>main2 <span class="ot">=</span> <span class="fu">lm_robust</span>(Y <span class="sc">~</span> Z, <span class="at">data =</span> w2) <span class="sc">%&gt;%</span> <span class="fu">tidy</span>()</span>
-<span id="cb14-4"><a href=""></a></span>
-<span id="cb14-5"><a href=""></a>adj <span class="ot">=</span> <span class="fu">lm_robust</span>(Y <span class="sc">~</span> Z <span class="sc">+</span> white <span class="sc">+</span> female <span class="sc">+</span> partyID, <span class="at">data =</span> w2) <span class="sc">%&gt;%</span> <span class="fu">tidy</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href=""></a>main1 <span class="ot">=</span> <span class="fu">difference_in_means</span>(Y <span class="sc">~</span> Z, <span class="at">data =</span> w2) <span class="sc">%&gt;%</span> <span class="fu">tidy</span>()</span>
+<span id="cb15-2"><a href=""></a></span>
+<span id="cb15-3"><a href=""></a>main2 <span class="ot">=</span> <span class="fu">lm_robust</span>(Y <span class="sc">~</span> Z, <span class="at">data =</span> w2) <span class="sc">%&gt;%</span> <span class="fu">tidy</span>()</span>
+<span id="cb15-4"><a href=""></a></span>
+<span id="cb15-5"><a href=""></a>adj <span class="ot">=</span> <span class="fu">lm_robust</span>(Y <span class="sc">~</span> Z <span class="sc">+</span> white <span class="sc">+</span> female <span class="sc">+</span> partyID, <span class="at">data =</span> w2) <span class="sc">%&gt;%</span> <span class="fu">tidy</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="fragment">
 <div class="cell">
@@ -6350,10 +6376,10 @@ Y = &amp; \beta_0 + \beta_1 \text{Treated} + \beta_2 \text{Post-treatment} + \\
 </div>
 <div class="fragment">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href=""></a><span class="co"># Both are the same</span></span>
-<span id="cb15-2"><a href=""></a><span class="fu">lm</span>(Y <span class="sc">~</span> Treated <span class="sc">*</span> Post<span class="sc">-</span>treatment, <span class="at">data =</span> dat)</span>
-<span id="cb15-3"><a href=""></a></span>
-<span id="cb15-4"><a href=""></a><span class="fu">lm</span>(Y <span class="sc">~</span> Treated <span class="sc">+</span> Post<span class="sc">-</span>treatment <span class="sc">+</span> Treated<span class="sc">:</span>Post<span class="sc">-</span>treatment, <span class="at">data=</span> dat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href=""></a><span class="co"># Both are the same</span></span>
+<span id="cb16-2"><a href=""></a><span class="fu">lm</span>(Y <span class="sc">~</span> Treated <span class="sc">*</span> Post<span class="sc">-</span>treatment, <span class="at">data =</span> dat)</span>
+<span id="cb16-3"><a href=""></a></span>
+<span id="cb16-4"><a href=""></a><span class="fu">lm</span>(Y <span class="sc">~</span> Treated <span class="sc">+</span> Post<span class="sc">-</span>treatment <span class="sc">+</span> Treated<span class="sc">:</span>Post<span class="sc">-</span>treatment, <span class="at">data=</span> dat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </section>
@@ -6370,13 +6396,13 @@ Y = \alpha_i + \alpha_t + \color{purple}{\beta_1 \text{Treated}} + \varepsilon
 </div>
 <div class="fragment">
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href=""></a><span class="fu">lm_robust</span>(</span>
-<span id="cb16-2"><a href=""></a>  Y <span class="sc">~</span> Treated,</span>
-<span id="cb16-3"><a href=""></a>  <span class="at">fixed_effects =</span> <span class="sc">~</span>Unit <span class="sc">+</span> Time,</span>
-<span id="cb16-4"><a href=""></a>  <span class="at">clusters =</span> Unit,</span>
-<span id="cb16-5"><a href=""></a>  <span class="at">se_type =</span> <span class="st">"stata"</span>, <span class="co"># faster computing</span></span>
-<span id="cb16-6"><a href=""></a>  <span class="at">data =</span> dat</span>
-<span id="cb16-7"><a href=""></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href=""></a><span class="fu">lm_robust</span>(</span>
+<span id="cb17-2"><a href=""></a>  Y <span class="sc">~</span> Treated,</span>
+<span id="cb17-3"><a href=""></a>  <span class="at">fixed_effects =</span> <span class="sc">~</span>Unit <span class="sc">+</span> Time,</span>
+<span id="cb17-4"><a href=""></a>  <span class="at">clusters =</span> Unit,</span>
+<span id="cb17-5"><a href=""></a>  <span class="at">se_type =</span> <span class="st">"stata"</span>, <span class="co"># faster computing</span></span>
+<span id="cb17-6"><a href=""></a>  <span class="at">data =</span> dat</span>
+<span id="cb17-7"><a href=""></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 </section>
