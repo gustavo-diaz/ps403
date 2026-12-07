@@ -372,6 +372,8 @@ matching = lm_robust(
 <!-- Propensity score  -->
 Another option is to model the propensity score so that we can use it directly in IPW estimation.
 
+[THE IPW FOR THE CONTROL GROUP UNITS SHOULD BE 1/(1-P) IT IS WRONG BELOW]
+
 ```{r}
 # Model propensity score
 pscore_model = glm(
@@ -383,6 +385,7 @@ pscore_model = glm(
 
 dpp$pscore = predict(pscore_model, type = "response")
 
+# fix here
 dpp$ipw = 1/dpp$pscore
 ```
 
